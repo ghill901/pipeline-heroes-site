@@ -79,11 +79,9 @@ figcaption strong { font-weight: 650; color: var(--ink); }
 .programme-grid h3 { margin: .15rem 0 .7rem; max-width: 18ch; }
 .programme-grid article > p:last-child { color: var(--quiet); }
 .sessions { --quiet: #475048; border-block: 1px solid var(--line); }
-.experience { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(2rem, 6vw, 7rem); }
-.experience h2 { margin-top: 1rem; }
-.experience-body { align-self: end; max-width: 40rem; }
-.experience-body p + p { margin-top: .9rem; }
-.experience-body .text-link { display: inline-block; margin-top: 1.2rem; }
+.wider-work { display: grid; grid-template-columns: minmax(0,.7fr) minmax(0,1.3fr); gap: clamp(1.5rem,4vw,4rem); align-items: baseline; margin-top: 2.8rem; padding-top: 1.35rem; border-top: 1px solid var(--line); }
+.wider-work p { max-width: 64ch; color: var(--quiet); }
+.wider-work .text-link { display: inline-block; margin-top: .8rem; }
 .buyer-rows { margin-top: 2.25rem; }
 .buyer-rows > div { display: grid; grid-template-columns: minmax(11rem, .72fr) minmax(0, 1.28fr); gap: 2rem; align-items: baseline; border-top: 1px solid var(--line); padding-block: 1.45rem; }
 .buyer-rows dt { font: 400 clamp(1.85rem, 2.8vw, 2.65rem)/1.1 var(--serif); }
@@ -98,6 +96,10 @@ figcaption strong { font-weight: 650; color: var(--ink); }
 .titan-note { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1.1rem; }
 .titan-note h3 { font: 650 1.05rem/1.4 var(--sans); letter-spacing: normal; }
 .titan-note p:not(.eyebrow) { margin-top: .3rem; }
+.book-note { margin-top: 1.7rem; padding-left: 1rem; border-left: 2px solid var(--red); }
+.book-note h3 { font-size: clamp(1.65rem,2.2vw,2.1rem); margin-top: .27rem; }
+.book-note cite { font-weight: 400; }
+.book-note p:not(.eyebrow) { margin-top: .35rem; }
 .contact { background: #e8e6d9; border-block: 1px solid #c5c6b8; }
 .contact-inner { display: grid; grid-template-columns: 1.15fr .85fr; gap: 3rem; }
 .contact h2 { max-width: 8em; }
@@ -124,7 +126,7 @@ figcaption strong { font-weight: 650; color: var(--ink); }
   .main-nav .nav-links { display: none; }
   .brand { font-size: 2.1rem; }
   .nav-contact { min-height: 2.45rem; font-size: .86rem; padding: .45rem .75rem; }
-  .hero, .section-heading, .contact-inner, .experience { grid-template-columns: 1fr; }
+  .hero, .section-heading, .contact-inner, .wider-work { grid-template-columns: 1fr; }
   .hero { padding-block: 2.75rem 2.6rem; gap: 2rem; }
   h1 { font-size: clamp(2.8rem, 13.1vw, 5.8rem); margin: 1.3rem 0; }
   .hero-body, .hero-intro { max-width: 36rem; }
