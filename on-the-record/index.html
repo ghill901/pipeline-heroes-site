@@ -13,8 +13,6 @@
   <meta property="og:url" content="https://www.pipeline-heroes.com/on-the-record/">
   <link rel="stylesheet" href="/assets/site.css">
   <style>
-    .record-nav { display:flex; align-items:center; justify-content:space-between; gap:1.25rem; min-height:5rem; }
-    @media(max-width:43rem){ .record-nav { gap:.5rem; min-height:4.5rem; } .record-nav .nav-links { display:none; } }
     .record-skip { position:absolute; z-index:10; top:1rem; left:1rem; padding:.75rem 1rem; background:white; color:#141414; transform:translateY(-200%); }
     .record-skip:focus { transform:translateY(0); }
     .record-head { padding-block:clamp(3.5rem,7.6vw,7.2rem) clamp(2.5rem,5vw,4.7rem); }
@@ -46,13 +44,15 @@
 <body>
   <a class="record-skip" href="#main">Skip to content</a>
   <header class="masthead">
-    <div class="wrap record-nav">
+    <div class="wrap main-nav">
       <a class="brand" href="/" aria-label="Pipeline Heroes home">Pipeline <i>Heroes</i></a>
       <nav class="nav-links" aria-label="Main navigation">
         <a href="/#programme">The programme</a>
+        <a href="/#sessions">Past work</a>
         <a href="/#gerry">About Gerry</a>
+        <a href="/manifesto/">Manifesto</a>
       </nav>
-      <a class="button button-dark" href="/#contact">Discuss your SKO</a>
+      <a class="button button-dark nav-contact" href="/#contact">Discuss your SKO</a>
     </div>
   </header>
   <main class="wrap" id="main">
@@ -97,13 +97,14 @@
     </section>
     <aside class="record-book" id="book" aria-label="Book waitlist">
       <p><cite>The Bill Always Arrives</cite> is my book in progress on the economics of building pipeline.</p>
-      <a class="text-link" href="mailto:gh@pipeline-heroes.com?subject=The%20Bill%20Always%20Arrives%20waitlist">Email me for the book waitlist</a>
+      <div class="record-links"><a class="text-link" href="/manifesto/">Read the manifesto</a><a class="text-link" href="mailto:gh@pipeline-heroes.com?subject=The%20Bill%20Always%20Arrives%20waitlist">Email me for the book waitlist</a></div>
     </aside>
   </main>
   <footer>
     <div class="wrap footer-inner">
       <a class="brand" href="/" aria-label="Pipeline Heroes home">Pipeline <i>Heroes</i></a>
       <span>© 2026 Gerry Hill</span>
+      <a href="/manifesto/">Manifesto</a>
       <a href="/#contact">Contact Gerry</a>
     </div>
   </footer>

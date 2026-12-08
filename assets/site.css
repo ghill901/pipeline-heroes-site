@@ -34,7 +34,7 @@ a:focus-visible, input:focus-visible, button:focus-visible { outline: 3px solid 
 .brand::after { content: "."; color: var(--red); }
 .nav-links { display: flex; align-items: center; gap: clamp(1.4rem, 2.5vw, 3rem); margin-left: auto; }
 .nav-links a, .footer-inner > a:not(.brand) { font-size: .93rem; text-decoration: none; }
-.nav-links a:hover, .footer-inner a:hover { text-decoration: underline; }
+.nav-links a[aria-current="page"], .nav-links a:hover, .footer-inner a:hover { text-decoration: underline; }
 .button { display: inline-flex; justify-content: center; align-items: center; min-height: 3.1rem; padding: .75rem 1.35rem; border: 1px solid transparent; border-radius: .14rem; font: 600 .96rem/1.35 var(--sans); text-decoration: none; text-align: center; }
 .button-dark { color: #fff; background: var(--ink); }
 .button-dark:hover { background: #3a423d; }
@@ -93,7 +93,9 @@ figcaption strong { font-weight: 650; color: var(--ink); }
 .about p:not(.eyebrow) { max-width: 62ch; margin-top: .95rem; color: var(--quiet); }
 .about h2 { margin-bottom: 1.05rem; }
 .about-links { margin-top: 1.45rem; }
-.book-note { margin-top: 1.7rem; padding-left: 1rem; border-left: 2px solid var(--red); }
+.book-note { display: grid; grid-template-columns: clamp(4.3rem, 7vw, 6.8rem) 1fr; gap: 1rem; align-items: center; margin-top: 2rem; padding-block: 1.15rem; border-block: 1px solid var(--line); }
+.book-note img { width: 100%; height: auto; }
+.book-note .text-link { display: inline-block; margin-top: .4rem; }
 .book-note h3 { font-size: clamp(1.65rem,2.2vw,2.1rem); margin-top: .27rem; }
 .book-note cite { font-weight: 400; }
 .book-note p:not(.eyebrow) { margin-top: .35rem; }
@@ -118,8 +120,9 @@ figcaption strong { font-weight: 650; color: var(--ink); }
 @media (max-width: 47rem) {
   html { scroll-padding-top: .75rem; }
   .wrap { width: calc(100% - 2.5rem); }
-  .main-nav { min-height: 4.25rem; justify-content: space-between; }
-  .main-nav .nav-links { display: none; }
+  .main-nav { display: grid; grid-template-columns: 1fr auto; gap: 0 .6rem; padding-block: .9rem .6rem; }
+  .main-nav .nav-links { grid-column: 1 / -1; grid-row: 2; display: flex; justify-content: space-between; gap: .6rem; margin: .75rem 0 0; }
+  .main-nav .nav-links a { padding-block: .15rem; font-size: .85rem; }
   .brand { font-size: 2.1rem; }
   .nav-contact { min-height: 2.45rem; font-size: .86rem; padding: .45rem .75rem; }
   .hero, .section-heading, .contact-inner, .wider-work { grid-template-columns: 1fr; }
@@ -145,6 +148,13 @@ figcaption strong { font-weight: 650; color: var(--ink); }
   .actions { gap: .85rem; }
   .actions a { font-size: .9rem; }
   .hero-copy .eyebrow { font-size: .75rem; letter-spacing: .07em; }
+}
+@media (max-width: 24rem) {
+  .main-nav.wrap { width: calc(100% - 1.5rem); }
+  .main-nav .brand { font-size: 1.85rem; }
+  .main-nav .nav-contact { padding-inline: .6rem; font-size: .8rem; white-space: nowrap; }
+  .main-nav .nav-links { gap: .25rem; }
+  .main-nav .nav-links a { font-size: .77rem; white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
