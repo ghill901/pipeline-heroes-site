@@ -44,12 +44,6 @@
 }
 .cover h1 span, .cover h1 em { display: block; }
 .cover h1 em { color: var(--rose); }
-.cover-deck {
-  max-width: 26rem;
-  font: 400 clamp(1.13rem, 1.55vw, 1.4rem)/1.4 var(--sans);
-  letter-spacing: -.015em;
-  text-wrap: pretty;
-}
 .essay-link {
   display: inline-flex;
   align-items: center;
@@ -82,21 +76,21 @@
   scroll-margin-top: .5rem;
 }
 .essay > p + p { margin-top: 1.3em; }
-.essay .opening {
-  margin-bottom: 1.9rem;
-  font: 400 clamp(2.15rem, 3.35vw, 3.1rem)/1.12 var(--serif);
-  letter-spacing: -.025em;
+.claims-title {
+  margin: 2.75rem 0 1.1rem;
   color: var(--ink);
+  font: 400 clamp(2.1rem, 4.2vw, 3.25rem)/1.06 var(--serif);
+  letter-spacing: -.03em;
 }
-.essay .essay-pull {
-  margin: clamp(2.2rem, 4.25vw, 3.7rem) 0;
-  padding: 1.35rem 0 1.55rem;
-  border-block: 1px solid #b99b8d;
-  color: #873e32;
-  font: italic 400 clamp(2.55rem, 4.2vw, 3.9rem)/1.06 var(--serif);
-  letter-spacing: -.035em;
-  text-wrap: balance;
+.claims {
+  margin: 0 0 2rem;
+  padding-left: 2.25rem;
 }
+.claims li {
+  padding: .78rem 0 .78rem .45rem;
+  border-bottom: 1px solid #d1c4ba;
+}
+.claims li::marker { font-weight: 650; color: #873e32; }
 .signature {
   display: flex;
   align-items: center;
