@@ -101,15 +101,12 @@
     <section id="sessions" class="sessions section-pad" aria-labelledby="sessions-title">
       <div class="wrap">
         <p class="eyebrow with-rule">Past work</p>
-        <div class="work-heading">
-          <h2 id="sessions-title">Who I’ve <em>worked with.</em></h2>
-          <button class="logo-toggle" type="button" aria-controls="work-logos" hidden>Pause logos</button>
-        </div>
-        <div class="work-logos" id="work-logos">
+        <h2 class="work-heading" id="sessions-title">Who I’ve <em>worked with.</em></h2>
+        <div class="work-logos" role="region" aria-label="Organisations I’ve worked with">
           <div class="logo-track">
             <ul class="logo-group" role="list" aria-label="Selected organisations I’ve worked with">
               <li><span class="work-visually-hidden">American Express Global Business Travel</span><svg aria-hidden="true" focusable="false" viewBox="0 0 155 38" xmlns="http://www.w3.org/2000/svg">
-        <rect x="0" y="4" width="30" aria-hidden="true" focusable="false" rx="3" fill="#006FCF"/>
+        <rect x="0" y="4" width="30" height="30" rx="3" fill="#006FCF"/>
         <text x="15" y="24" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="white" text-anchor="middle">GBT</text>
         <text x="42" y="15" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="#006FCF" letter-spacing="0.8">AMERICAN EXPRESS</text>
         <text x="42" y="29" font-family="Arial,sans-serif" font-size="8" fill="#006FCF" letter-spacing="0.4">GLOBAL BUSINESS TRAVEL</text>
@@ -133,17 +130,14 @@
           </div>
         </div>
 
-        <h3 class="eyebrow proof-label">LinkedIn recommendations</h3>
-        <div class="work-quotes">
-          <figure>
-            <blockquote>“I wholeheartedly recommend Gerry, especially if you're in need of an outstanding cold call coach.”</blockquote>
-            <figcaption>Seller – B2B prospecting</figcaption>
-          </figure>
-          <figure>
-            <blockquote>“Gerry is a force of nature.”</blockquote>
-            <figcaption>Seller – now at IBM</figcaption>
-          </figure>
-        </div>
+        <figure class="work-quote">
+          <p class="eyebrow">LinkedIn recommendation</p>
+          <blockquote>“Gerry is a force of nature.”</blockquote>
+          <figcaption>
+            <img class="quote-logo" src="/assets/ibm-logo.svg" width="80" height="30" alt="IBM" aria-hidden="true">
+            <span>Seller – IBM</span>
+          </figcaption>
+        </figure>
 
         <details class="work-details">
           <summary>Selected engagements</summary>
