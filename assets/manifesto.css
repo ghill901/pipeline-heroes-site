@@ -1,11 +1,11 @@
 .manifesto-page {
-  --wine: #372021;
-  --cream: #fff0d9;
-  --rose: #e2b5a5;
+  --cover-ink: #17232d;
+  --cover-paper: #f9f6ed;
+  --cover-accent: #d6aa88;
 }
 .cover {
-  background: var(--wine);
-  color: var(--cream);
+  background: var(--cover-ink);
+  color: var(--cover-paper);
 }
 .cover-inner {
   max-width: 74rem;
@@ -33,17 +33,16 @@
   width: 2.5rem;
   height: 1px;
   margin-right: .5rem;
-  background: var(--rose);
+  background: var(--cover-accent);
 }
 .cover-byline a { text-decoration-color: #ae837b; }
-.cover-byline a:hover, .essay-link:hover { color: var(--rose); }
+.cover-byline a:hover, .essay-link:hover { color: var(--cover-accent); }
 .cover h1 {
   margin: clamp(1.55rem, 2.6vw, 2.4rem) 0 clamp(1.75rem, 2.5vw, 2.3rem);
-  font: 400 clamp(6.35rem, 10.25vw, 9.7rem)/.8 var(--serif);
+  max-width: 10ch;
+  font: 700 clamp(3.75rem, 6.6vw, 6.5rem)/1.015 var(--serif);
   letter-spacing: -.045em;
 }
-.cover h1 span, .cover h1 em { display: block; }
-.cover h1 em { color: var(--rose); }
 .essay-link {
   display: inline-flex;
   align-items: center;
@@ -79,7 +78,7 @@
 .claims-title {
   margin: 2.75rem 0 1.1rem;
   color: var(--ink);
-  font: 400 clamp(2.1rem, 4.2vw, 3.25rem)/1.06 var(--serif);
+  font: 750 clamp(1.85rem, 3.2vw, 2.8rem)/1.1 var(--sans);
   letter-spacing: -.03em;
 }
 .claims {
@@ -106,13 +105,13 @@
 .signature a {
   display: block;
   width: fit-content;
-  font: 400 1.85rem/1.1 var(--serif);
+  font: 730 1.4rem/1.2 var(--sans);
   color: var(--ink);
   text-decoration: none;
 }
 .signature a:hover { text-decoration: underline; }
 .signature span { display: block; margin-top: .15rem; font-size: .82rem; color: var(--quiet); }
-.book-invitation { background: #ede7db; border-block: 1px solid #cbc3b4; }
+.book-invitation { background: #e8ebeb; border-block: 1px solid var(--line); }
 .book-invitation-inner {
   max-width: 74rem;
   display: grid;
@@ -121,8 +120,7 @@
   gap: clamp(1.5rem, 7vw, 7rem);
   padding-block: clamp(2.75rem, 5vw, 5.1rem);
 }
-.book-invitation h2 { margin-top: .65rem; font-size: clamp(3rem, 5.2vw, 5.2rem); }
-.book-invitation h2 em { color: #783729; }
+.book-invitation h2 { margin-top: .65rem; font-size: clamp(2.15rem, 4.3vw, 3.8rem); }
 .book-invitation .button { margin-top: 1.15rem; gap: 1rem; }
 @media (max-width: 47rem) {
   .cover-inner {
@@ -131,11 +129,7 @@
     padding-block: 2.35rem 1.4rem;
   }
   .cover-copy { padding-block: 0; }
-  .cover h1 { font-size: clamp(4.75rem, 16.4vw, 7.7rem); line-height: .88; }
-  .cover h1 span { display: inline; }
+  .cover h1 { max-width: 14ch; font-size: clamp(3.15rem, 9.5vw, 5rem); }
   .cover-image { height: auto; aspect-ratio: 1.55; max-height: 25rem; object-position: center 47%; }
   .book-invitation-inner { grid-template-columns: 1fr; }
-}
-@media (max-width: 24rem) {
-  .cover h1 { font-size: clamp(3.65rem, 17vw, 4.25rem); }
 }
