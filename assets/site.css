@@ -109,8 +109,9 @@ figcaption strong { font-weight: 650; color: var(--ink); }
 .work-logos { container-type: inline-size; overflow: hidden; border-block: 1px solid var(--line); background: #fbfaf6; }
 .logo-group { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); align-items: center; margin: 0; padding: 1.85rem 0; list-style: none; }
 .logo-group > li { display: flex; justify-content: center; align-items: center; padding: 0 .8rem; min-width: 0; }
-.logo-group svg { display: block; width: auto; max-width: 100%; height: clamp(2.3rem,3.4vw,3rem); }
-.work-visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.client-mark { width: auto; max-width: 100%; height: auto; max-height: 3.15rem; }
+.logo-group .client-mark[src$="hitachi-vantara.svg"] { width: 9.75rem; }
+.client-name { color: var(--ink); font: 600 clamp(1.35rem, 2.45vw, 2.1rem)/1.2 var(--sans); }
 .work-logos[data-moving] .logo-track { display: flex; width: max-content; animation: work-logos-roll 34s linear infinite; }
 .work-logos[data-moving] .logo-group { flex: none; width: max(100cqw,50rem); }
 .work-logos:focus-visible { outline: 3px solid #19768a; outline-offset: 3px; }
@@ -130,9 +131,7 @@ figcaption strong { font-weight: 650; color: var(--ink); }
   .work-quote figcaption span { border: 0; padding: 0; text-align: center; }
 }
 .work-details { margin-top: clamp(2.4rem,4vw,4rem); border-block: 1px solid var(--line); }
-.work-details summary { display: list-item; padding: 1rem .15rem; font-weight: 600; cursor: pointer; }
-.work-details summary::marker { color: var(--red); }
-.work-details summary:focus-visible { outline: 3px solid #19768a; outline-offset: 2px; }
+.work-details h3 { margin: 1.35rem 0 1.4rem; }
 .work-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.45rem 2.5rem; margin: .5rem 0 1.25rem; }
 .work-list dt { margin-bottom: .3rem; font-weight: 600; }
 .work-list dd { margin: 0; color: var(--quiet); }
