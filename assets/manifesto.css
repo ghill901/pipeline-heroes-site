@@ -43,6 +43,7 @@
   font: 700 clamp(3.75rem, 6.6vw, 6.5rem)/1.015 var(--serif);
   letter-spacing: -.045em;
 }
+.cover-intro { max-width: 38ch; color: var(--cover-paper); font-size: clamp(1.05rem, 1.4vw, 1.3rem); }
 .essay-link {
   display: inline-flex;
   align-items: center;
