@@ -212,3 +212,13 @@ figcaption strong { font-weight: 650; color: var(--ink); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 0s !important; }
 }
+
+/* Market activation service navigation and homepage introduction. */
+.market-activation-intro { background:#e8ebeb; }
+.market-activation-intro > .wrap { display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr); align-items:center; gap:clamp(1.5rem,5vw,5rem); padding-block:clamp(2rem,4vw,3.75rem); }
+.market-activation-intro h2 { margin-top:.7rem; font-size:clamp(1.9rem,3.6vw,3.3rem); }
+.market-activation-intro p:not(.eyebrow) { color:var(--quiet); }
+.market-activation-intro .text-link { display:inline-block; margin-top:.85rem; }
+@media(min-width:47.01rem) and (max-width:80rem) { .main-nav { gap:1.3rem; } .nav-links { gap:clamp(.7rem,1.8vw,1.5rem); flex-wrap:wrap; } .nav-contact { flex-shrink:0; } }
+@media(min-width:47.01rem) and (max-width:58rem) { .main-nav { flex-wrap:wrap; gap:.8rem 1.25rem; padding-block:.85rem; } .main-nav .nav-links { order:3; width:100%; margin-left:0; } .main-nav .nav-contact { margin-left:auto; } }
+@media(max-width:47rem) { .main-nav .nav-links { justify-content:flex-start; gap:.25rem 1rem; flex-wrap:wrap; } .market-activation-intro > .wrap { grid-template-columns:1fr; gap:1rem; } }
