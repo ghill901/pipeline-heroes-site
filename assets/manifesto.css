@@ -134,3 +134,18 @@
   .cover-image { height: auto; aspect-ratio: 1.55; max-height: 25rem; object-position: center 47%; }
   .book-invitation-inner { grid-template-columns: 1fr; }
 }
+
+/* The manifesto reads as an editorial cover, with the image composed into the edge. */
+.manifesto-page .cover-inner {
+  --edge:max(clamp(1.25rem,4.5vw,5.25rem),calc((100vw - 84rem)/2));
+  width:100%;max-width:none;margin:0;padding:0;gap:0;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;
+}
+.manifesto-page .cover-copy {padding:clamp(3rem,7vw,7rem) clamp(2rem,5vw,5.5rem) clamp(3rem,7vw,7rem) var(--edge);}
+.manifesto-page .cover-image {height:100%;width:100%;max-height:44rem;min-height:30rem;aspect-ratio:unset;object-fit:cover;object-position:50% 53%;box-shadow:none;align-self:stretch;}
+.manifesto-page .signature img {filter:grayscale(1) contrast(.96);}
+@media(max-width:47rem){
+ .manifesto-page .cover-inner{grid-template-columns:1fr;}
+ .manifesto-page .cover-copy{padding:2.6rem var(--edge) 2.4rem;}
+ .manifesto-page .cover-image{height:auto;min-height:0;max-height:25rem;aspect-ratio:1.4;object-position:50% 52%;}
+}
