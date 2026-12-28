@@ -2,21 +2,33 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.pipeline-heroes.com/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://www.pipeline-heroes.com/on-the-record/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://www.pipeline-heroes.com/manifesto/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://www.pipeline-heroes.com/contact/</loc>
   </url>
   <url>
     <loc>https://www.pipeline-heroes.com/market-activation/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://www.pipeline-heroes.com/sales-kick-offs/</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://www.pipeline-heroes.com/pipeline-advisory/</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://www.pipeline-heroes.com/market-activation/methodology/</loc>
+    <lastmod>2026-12-28</lastmod>
   </url>
 </urlset>
