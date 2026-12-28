@@ -672,3 +672,16 @@ figcaption strong { font-weight: 650; color: var(--ink); }
 .operating-flywheel + .firm-thinking{padding-top:clamp(3rem,5vw,4.5rem);}
 @media(max-width:47rem){.operating-heading{grid-template-columns:1fr;align-items:start;}.operating-stages{grid-template-columns:1fr 1fr;gap:1.6rem 1.2rem;}.operating-stages li:nth-child(2)::after{content:"↓";right:.3rem;top:auto;bottom:-1.4rem;}.operating-stages li:nth-child(3)::after{content:"→";}.operating-feedback{margin-top:1.2rem;}.operating-feedback span{font-size:.82rem;padding-inline:.4rem;}}
 @media(max-width:25rem){.operating-stages{grid-template-columns:1fr;gap:1.5rem;}.operating-stages li:not(:last-child)::after{content:"↓";right:.2rem;top:auto;bottom:-1.25rem;}.operating-feedback span{top:.6rem;}}
+
+.editorial-economics{background:var(--ink);color:var(--paper);display:flex;flex-direction:column;justify-content:center;gap:.65rem;width:100%;min-height:100%;padding:clamp(1.1rem,3vw,2.5rem);}
+.editorial-economics .firm-section-label{color:#f1b5a5;}
+.editorial-equation{display:grid;gap:.5rem;width:fit-content;max-width:100%;font:700 clamp(1.05rem,2vw,1.75rem)/1.15 var(--serif);letter-spacing:-.02em;}
+.editorial-divider{width:100%;height:1px;background:#b98778;}
+.editorial-economics>p:last-child{font-size:.9rem;line-height:1.4;color:#e4e5e0;}
+.manifesto-econ-panel{display:flex;flex-direction:column;justify-content:center;padding:clamp(3rem,6vw,6rem) clamp(2rem,5vw,5rem);background:#253640;border-left:1px solid #718089;min-width:0;}
+.manifesto-econ-panel .editorial-economics{background:transparent;padding:0;}
+.manifesto-econ-panel .editorial-equation {font-size:clamp(1.4rem,2.75vw,2.8rem);}
+.manifesto-econ-copy{border-top:1px solid #6b7980;margin-top:2rem;padding-top:1.4rem;}
+.manifesto-econ-copy h2{font-size:clamp(1.35rem,2.1vw,2.05rem);letter-spacing:-.02em;}
+.manifesto-econ-copy p{color:#e1e7e6;line-height:1.55;margin-top:.55rem;max-width:47ch;}
+@media(max-width:47rem){.manifesto-econ-panel{padding:1.6rem 1.25rem 2rem;border-left:0;border-top:1px solid #718089;}.editorial-economics{min-height:10rem;}.firm-insight-image .editorial-economics{height:100%;min-height:0;}}
