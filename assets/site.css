@@ -507,3 +507,8 @@ figcaption strong { font-weight: 650; color: var(--ink); }
   .compact-service-hero h1{font-size:clamp(2.75rem,9.4vw,4.2rem);}
 }
 @media(max-width:28rem){.form-pair{grid-template-columns:1fr;}.consult-enquiry-form{padding:1.15rem;}.council-footer .brand{flex-basis:100%;}}
+
+/* Advisory decision panel */
+.decision-figure .economics-row{padding-top:.85rem;border-top:1px solid #51616c;margin-top:.95rem;}
+.decision-figure .economics-row h3{font-size:1.14rem;letter-spacing:-.015em;margin:0 0 .25rem;color:var(--paper);}
+.decision-figure .economics-row p{margin:0;font-size:1.02rem;line-height:1.5;color:#dce5e5;}
