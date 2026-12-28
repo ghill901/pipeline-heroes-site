@@ -179,3 +179,9 @@
   .intelligence-section .intelligence-intro {grid-template-columns:1fr;gap:.85rem;}
   .intelligence-types {grid-template-columns:1fr;gap:1.5rem;margin-top:1.6rem;}
 }
+
+/* Keep the data graphic rather than using generic corporate photography. */
+.activation-landing .conversation-hero .visual-hero-copy {padding-block:clamp(2.8rem,4.5vw,4.75rem);}
+.activation-landing .conversation-hero .visual-hero-copy h1 {font-size:clamp(2.9rem,4.6vw,5rem);text-wrap:initial;}
+.activation-landing .conversation-figure {padding-block:clamp(2.1rem,3.8vw,4.1rem);}
+@media(max-width:47rem){.activation-landing .conversation-hero .visual-hero-copy h1{font-size:clamp(2.7rem,9.6vw,4.2rem);}.activation-landing .conversation-hero .visual-hero-copy{padding:2.5rem var(--edge) 2.3rem;}}
