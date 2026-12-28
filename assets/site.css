@@ -634,3 +634,24 @@ figcaption strong { font-weight: 650; color: var(--ink); }
 }
 @media(max-width:26rem){.firm-hero h1{font-size:2.75rem;}.firm-hero .actions{align-items:flex-start;flex-direction:column;}.firm-stat strong{font-size:1.95rem;}.firm-footer-bottom a{overflow-wrap:anywhere;}}
 @media(prefers-reduced-motion:reduce){.firm-insight-image img{transition:none;}}
+
+/* Final crop and text rhythm checks */
+.firm-hero-copy {max-width:54rem;}
+.firm-hero h1 {font-size:clamp(3rem,4.55vw,5.1rem);}
+.firm-hero h1 span {text-wrap:balance;}
+.firm-hero::before {background:linear-gradient(90deg,rgba(14,25,33,.96) 0%,rgba(15,26,34,.89) 34%,rgba(15,26,34,.65) 55%,rgba(15,26,34,.16) 79%,rgba(15,26,34,.03) 100%);}
+.firm-practice-grid .firm-audience {margin-top:auto;padding-top:1.15rem;}
+.firm-practice-grid .firm-link {margin-top:0;}
+.firm-founder-photo {aspect-ratio:1.18;overflow:hidden;}
+.firm-founder-photo img {height:100%;aspect-ratio:auto;object-position:73% 52%;}
+.firm-insight-image {aspect-ratio:2.05;}
+.firm-insight-image img {height:100%;aspect-ratio:auto;}
+@media(max-width:70rem) and (min-width:47.01rem){.firm-hero-copy{max-width:43rem;}}
+@media(max-width:47rem){
+  .firm-hero h1{font-size:clamp(2.7rem,8.2vw,4rem);}
+  .firm-hero::before{background:linear-gradient(90deg,rgba(14,25,33,.95),rgba(14,25,33,.85) 48%,rgba(14,25,33,.53));}
+  .firm-practice-grid .firm-audience{padding-top:.8rem;}
+  .firm-founder-photo{aspect-ratio:1.6;}
+  .firm-insight-image{aspect-ratio:1.75;}
+}
+@media(max-width:26rem){.firm-hero h1{font-size:2.75rem;}}
