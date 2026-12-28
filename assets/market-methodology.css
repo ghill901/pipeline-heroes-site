@@ -93,3 +93,14 @@
 .method-main a:focus-visible{outline-offset:4px}@media(max-width:47rem) and (min-width:25.01rem){.method-loop li:nth-child(2) .method-step-head>span{transform:rotate(90deg)}}
 /* Disposition panel: accessible on the dark hero, instead of dummy conversion data. */
 .method-disposition .method-record-row{grid-template-columns:minmax(7.5rem,.42fr) minmax(0,.58fr);border-color:#53636b;color:#f5f2eb;line-height:1.35;gap:.9rem;padding:.85rem 0}.method-disposition .method-record-row>span{color:#f2cec3;font-weight:650}.method-disposition .method-record-row strong{color:#edf0ed;font-weight:500}.method-disposition>p{font-size:.9rem;line-height:1.5}.method-disposition .method-yield-figure{padding:.85rem 0 1.1rem}.method-disposition .method-yield-figure strong{letter-spacing:-.035em}@media(max-width:25rem){.method-disposition .method-record-row{grid-template-columns:1fr;gap:.25rem}}
+.method-hero-grid.method-mast{grid-template-columns:minmax(0,1fr);padding-block:clamp(2.8rem,5vw,5.2rem)}
+.method-mast h1{max-width:24ch;text-wrap:balance}
+.method-mast .method-hero-copy>p:not(.method-label){max-width:65ch}
+.method-dispositions{margin-top:clamp(2rem,4vw,3.5rem);border-top:1px solid #cbd4d1;padding-top:1.5rem}
+.method-dispositions h3{font-size:clamp(1.5rem,2.5vw,2rem);margin:0 0 1.15rem}
+.method-disposition-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+.method-disposition-grid article{border-top:2px solid var(--red,#9f3028);padding-top:.85rem}
+.method-disposition-grid h4{font-size:1rem;line-height:1.25;margin:0 0 .45rem}
+.method-disposition-grid p{margin:0;color:var(--quiet);font-size:.94rem;line-height:1.5}
+@media(max-width:47rem){.method-hero-grid.method-mast{padding-block:2.7rem}.method-mast h1{text-wrap:initial}.method-disposition-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:25rem){.method-disposition-grid{grid-template-columns:1fr}}
