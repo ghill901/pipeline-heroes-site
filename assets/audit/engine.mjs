@@ -20,22 +20,35 @@ export function parseCSV(text){
  if(rows.some(r=>r.length!==headers.length))throw Error('CSV has inconsistent column counts. Check delimiters or quoted text.');
  return {headers,rows};
 }
-const keys={outcome:['outcome','disposition','status','reply label','reply classification','call outcome','call disposition','call result','result','mailing status','email status','meeting status'],contact:['contact id','prospect id','person id','contact key','prospect crm id','recipient id','person crm id','contact email','email address','contact'],date:['date','sent date','call date','activity date','date booked','result date','called at utc','sent at','created date','timestamp','created at'],sequence:['sequence','sequence name','list name','campaign','campaign name'],method:['method','dialing method','dialling method','dial mode','call type'],mailbox:['mailbox','sender address','sending domain','sender domain'],rep:['rep','rep name','owner','seller'],caller:['caller id','caller number','from number','outbound number']};
+const keys={outcome:['outcome','disposition','status','reply label','reply classification','call outcome','call disposition','disposition / sentiment','call result','result','mailing status','email status','meeting status'],contact:['contact id','prospect id','prospect identifier','lead id','lead id (18)','person id','contact key','prospect crm id','recipient id','person crm id','contact email','email address','contact'],date:['date','sent date','call date','activity date','date booked','result date','called at utc','called at','call time','call timestamp','sent at','created date','timestamp','created at'],sequence:['sequence','sequence name','list name','campaign','campaign name'],method:['method','dialing method','dialling method','dial mode','call type'],mailbox:['mailbox','sender address','sending domain','sender domain'],rep:['rep','rep id','rep name','owner','seller','user name','user id','caller name','agent','agent id','agent name'],caller:['caller id','caller number','from number','outbound number'],nativeDial:['counted as a dial','counted as dial','is dial'],nativeConnect:['led to a connect','led to connect','native connect','is connected']};
 export function autoColumns(headers){return Object.fromEntries(Object.entries(keys).map(([k,ids])=>[k,headers.find(h=>ids.includes(norms(h)))||'']))}
 export function inspect(parsed,columns){const ix=parsed.headers.indexOf(columns.outcome);return ix<0?[]:[...new Set(parsed.rows.map(r=>r[ix].trim()||'(blank)'))].sort()}
 function val(row,headers,key){const i=headers.indexOf(key);return i<0?'':row[i].trim()}
+const bool=s=>/^(true|yes|1)$/i.test(s)?true:/^(false|no|0)$/i.test(s)?false:null;
 function fmt(n){return n.toLocaleString('en-GB')}
 const rate=(n,d)=>d?n/d:null;
 const unique=arr=>new Set(arr.filter(Boolean)).size;
+export function parseActivityDate(value,format='auto'){
+ const s=String(value??'').trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|[T\s])/);
+ if(m){const iso=m.slice(1,4).join('-'),t=Date.parse(iso);return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===iso?t:NaN;}
+ m=s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?:$|[T\s,])/);if(!m)return NaN;
+ let a=+m[1],b=+m[2],year=+m[3];if(format==='auto'){if(a>12&&b<=12)format='dmy';else if(b>12&&a<=12)format='mdy';else if(a===b)format='mdy';else return NaN;}
+ const month=format==='mdy'?a:b,day=format==='mdy'?b:a;const t=Date.UTC(year,month-1,day),d=new Date(t);return d.getUTCFullYear()===year&&d.getUTCMonth()===month-1&&d.getUTCDate()===day?t:NaN;
+}
+export function detectDateFormat(source){
+ const i=source.parsed.headers.indexOf(source.columns.date);let mdy=0,dmy=0;if(i<0)return 'auto';
+ for(const r of source.parsed.rows){const m=String(r[i]??'').match(/^(\d{1,2})[/-](\d{1,2})[/-]\d{4}(?:$|[T\s,])/);if(m){if(+m[1]>12&&+m[2]<=12)dmy++;if(+m[2]>12&&+m[1]<=12)mdy++;}}
+ return mdy&&!dmy?'mdy':dmy&&!mdy?'dmy':'auto';
+}
 export function prepare(source){
  const {channel,parsed,columns,mapping={},exclude=[]}=source;if(!OUTCOMES[channel])throw Error('Unsupported channel.');
  if(!columns.outcome||!parsed.headers.includes(columns.outcome))throw Error('Choose an outcome column for '+channel+'.');
- const rows=[];let excluded=0,missingContact=0,missingDate=0;
+ const rows=[];let excluded=0,missingContact=0,missingDate=0;const dateFormat=source.dateFormat&&source.dateFormat!=='auto'?source.dateFormat:detectDateFormat(source);
  for(const raw of parsed.rows){const seq=val(raw,parsed.headers,columns.sequence);if(exclude.includes(seq)){excluded++;continue;}
  const result=val(raw,parsed.headers,columns.outcome)||'(blank)';const outcome=mapping[result]||'unknown';if(!OUTCOMES[channel].includes(outcome))throw Error('Invalid outcome mapping.');
- const contact=val(raw,parsed.headers,columns.contact).toLowerCase();const date=val(raw,parsed.headers,columns.date);const time=/^\d{4}-\d{2}-\d{2}(?:$|[T ])/u.test(date)?Date.parse(date):NaN;
+ const contact=val(raw,parsed.headers,columns.contact).toLowerCase();const date=val(raw,parsed.headers,columns.date);const time=parseActivityDate(date,dateFormat);
  if(!contact)missingContact++;if(!Number.isFinite(time))missingDate++;
- rows.push({channel,outcome,contact,time,sequence:seq,method:val(raw,parsed.headers,columns.method),mailbox:val(raw,parsed.headers,columns.mailbox),rep:val(raw,parsed.headers,columns.rep),caller:val(raw,parsed.headers,columns.caller)});}
+ rows.push({channel,outcome,contact,time,sequence:seq,method:val(raw,parsed.headers,columns.method),mailbox:val(raw,parsed.headers,columns.mailbox),rep:val(raw,parsed.headers,columns.rep),caller:val(raw,parsed.headers,columns.caller),nativeDial:bool(val(raw,parsed.headers,columns.nativeDial)),nativeConnect:bool(val(raw,parsed.headers,columns.nativeConnect))});}
  return {channel,rows,excluded,missingContact,missingDate,rawCount:parsed.rows.length};
 }
 const callAnswer=new Set(['connected wrong person','connected','meaningful conversation','meeting booked']);
@@ -56,6 +69,17 @@ export function analyse(sources,inputs){
  const reached=unique(answered.map(r=>r.contact)),contactBases=call.contactCoverage===1&&email.contactCoverage===1;
  const cost=inputs.costConfirmed?inputs.reps*inputs.annualCost*(inputs.outboundHours/inputs.workingHours)*(inputs.weeks/inputs.workingWeeks):null;
  const findings=[];const caveats=[];
+ const nativeStats=rows=>{const complete=rows.length&&rows.every(x=>x.nativeDial!==null&&(x.nativeDial===false||x.nativeConnect!==null));if(!complete)return null;const d=rows.filter(x=>x.nativeDial===true);return {dials:d.length,connects:d.filter(x=>x.nativeConnect===true).length,rate:rate(d.filter(x=>x.nativeConnect===true).length,d.length)}};
+ const nativeCall=nativeStats(c);
+ const repCoverage=rate(c.filter(x=>x.rep).length,c.length);
+ const repGroups=group(c,'rep'),repBehaviour=repGroups.map((rows,i)=>{
+  const classified=rows.filter(x=>x.outcome!=='unknown'),answered=rows.filter(x=>callAnswer.has(x.outcome));
+  const contacted=group(rows,'contact'),days=unique(rows.filter(x=>Number.isFinite(x.time)).map(x=>new Date(x.time).toISOString().slice(0,10)));
+  return {label:'Rep '+String(i+1).padStart(2,'0'),calls:rows.length,activeDays:days,attemptsPerActiveDay:rate(rows.length,days),answered:answered.length,classified:classified.length,answerRate:rate(answered.length,classified.length),native:nativeStats(rows),contacts:contacted.length,onceRate:rows.every(x=>x.contact)?rate(contacted.filter(x=>x.length===1).length,contacted.length):null,lowVolume:rows.length<100||classified.length<100};
+ });
+ if(nativeCall)caveats.push('Native connect rate uses the dialler’s counted-as-dial and led-to-connect flags; it is separate from the disposition-derived answer rate.');
+ if(repGroups.length)caveats.push('Rep behaviour is descriptive, not a performance verdict. Active days are days with recorded calls, not working days or time spent. Compare list mix, territories, tenure, tools, capacity and verified outcomes before any individual performance decision.');
+
  function add(label,value,detail,implication,priority){findings.push({label,value,detail,implication,priority})}
  if(c.length){add('Calls answered',rate(answered.length,call.known),fmt(answered.length)+' of '+fmt(call.known)+' classified calls','If this access rate persists, increasing dial volume may primarily buy more attempts rather than more conversations. Can the team reach enough buyers to support its pipeline target?',1);
  if(wrong.length)add('Wrong-person connections',rate(wrong.length,answered.length),fmt(wrong.length)+' of '+fmt(answered.length)+' answered calls','If wrong-person connections persist, apparent activity gains may conceal the cost of working contacts who cannot progress the sale.',2);
@@ -83,5 +107,5 @@ export function analyse(sources,inputs){
  if(e.length)caveats.push('Reported send/no-reply labels do not prove delivery; opt-outs are not assumed to be human replies.');
  caveats.push('Booked outcome labels are not verified held meetings. No industry benchmark or forecast is asserted.');
  const completed=all.length,unknown=all.filter(x=>x.outcome==='unknown').length;
- return {version:VERSION,call:{...call,answered:answered.length,wrong:wrong.length,conversations:conv.length,booked:call.counts['meeting booked']},email:{...email,replies:replies.length,positives:positives.length,bounces,booked:email.counts['meeting booked']},meeting:meet,findings:findings.sort((a,b)=>a.priority-b.priority),comparison:comparison||[],cost:{allocation:cost,perActivity:cost===null?null:rate(cost,c.length+e.length),confirmed:inputs.costConfirmed},quality:{total:completed,unknown,coverage:rate(completed-unknown,completed),excluded:s.reduce((n,x)=>n+x.excluded,0)},caveats};
+ return {version:VERSION,call:{...call,native:nativeCall,answered:answered.length,wrong:wrong.length,conversations:conv.length,booked:call.counts['meeting booked']},email:{...email,replies:replies.length,positives:positives.length,bounces,booked:email.counts['meeting booked']},meeting:meet,findings:findings.sort((a,b)=>a.priority-b.priority),comparison:comparison||[],repBehaviour,repCoverage,cost:{allocation:cost,perActivity:cost===null?null:rate(cost,c.length+e.length),confirmed:inputs.costConfirmed},quality:{total:completed,unknown,coverage:rate(completed-unknown,completed),excluded:s.reduce((n,x)=>n+x.excluded,0)},caveats};
 }
