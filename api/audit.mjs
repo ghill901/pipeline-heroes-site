@@ -1,5 +1,17 @@
 import { createHmac } from 'node:crypto';
 const allowedOrigin='https://www.pipeline-heroes.com';
+// Production retains its one canonical origin; a preview may POST only from
+// its exact Vercel-provided deployment/branch hostname, never arbitrary *.vercel.app.
+export function originAllowed(headers,env=process.env){
+ if(headers['sec-fetch-site']&&headers['sec-fetch-site']!=='same-origin')return false;
+ const origins=new Set([allowedOrigin]);
+ if(env.VERCEL_ENV==='preview'){
+  for(const host of [env.VERCEL_URL,env.VERCEL_BRANCH_URL]){
+   if(typeof host==='string'&&/^[a-z0-9-]+\.vercel\.app$/.test(host))origins.add('https://'+host);
+  }
+ }
+ return origins.has(headers.origin);
+}
 const EVENTS=new Set(['audit_started','audit_completed','report_printed','evidence_downloaded','booking_link_clicked']);
 const validId=s=>typeof s==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 const str=(s,n)=>typeof s==='string'&&s.trim().length>0&&s.length<=n&&!/[\r\n\u0000]/.test(s);
@@ -42,7 +54,7 @@ export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
  if(req.method==='GET')return res.status(200).json({audit:'available',analyticsConfigured:Boolean(process.env.BLOB_READ_WRITE_TOKEN),crmConfigured:Boolean(process.env.ATTIO_API_TOKEN&&process.env.BLOB_READ_WRITE_TOKEN)});
  if(req.method!=='POST')return res.status(405).json({error:'Method not allowed'});
- if(req.headers.origin!==allowedOrigin||req.headers['sec-fetch-site']&&req.headers['sec-fetch-site']!=='same-origin')return res.status(403).json({error:'Origin rejected'});
+ if(!originAllowed(req.headers))return res.status(403).json({error:'Origin rejected'});
  if(!process.env.BLOB_READ_WRITE_TOKEN)return res.status(503).json({error:'Integration unavailable'});
  let payload;try{let b=req.body;if(typeof b==='string'){if(b.length>12000)throw Error();b=JSON.parse(b)}else if(JSON.stringify(b??{}).length>12000)throw Error();payload=validate(b)}catch{return res.status(400).json({error:'Invalid request'})}
  if(payload.sample)return res.status(202).json({accepted:true,sample:true});
