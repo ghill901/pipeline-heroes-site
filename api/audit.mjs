@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import {validateReadout,selectReadout} from '../assets/audit/readout.mjs';
 const allowedOrigin='https://www.pipeline-heroes.com';
 // Production retains its one canonical origin; a preview may POST only from
 // its exact Vercel-provided deployment/branch hostname, never arbitrary *.vercel.app.
@@ -24,7 +25,7 @@ export function validate(body){
  if(EVENTS.has(body.type))return base;
  if(body.type!=='share_summary'||body.sample||body.consent!==true||!str(body.name,100)||!str(body.company,100)||!str(body.email,180)||!emailPattern.test(body.email))throw Error('Invalid or unconsented summary');
  const s=body.summary;if(!s||!['calls','emails','callAnswered','emailReplies'].every(k=>Number.isInteger(s[k])&&safeNum(s[k],100000))||s.callAnswered>s.calls||s.emailReplies>s.emails||s.calls+s.emails===0||!(s.classified===null||safeNum(s.classified,1))||!(s.labour===null||safeNum(s.labour,30000000))||(s.currency!==undefined&&!['GBP','USD'].includes(s.currency)))throw Error('Invalid aggregate');
- return {...base,name:body.name.trim(),company:body.company.trim(),email:body.email.trim().toLowerCase(),consent:true,summary:{calls:s.calls,emails:s.emails,callAnswered:s.callAnswered,emailReplies:s.emailReplies,classified:s.classified,labour:s.labour,currency:s.currency??'GBP'}};
+ return {...base,name:body.name.trim(),company:body.company.trim(),email:body.email.trim().toLowerCase(),consent:true,summary:{calls:s.calls,emails:s.emails,callAnswered:s.callAnswered,emailReplies:s.emailReplies,classified:s.classified,labour:s.labour,currency:s.currency??'GBP',readout:validateReadout(s.readout,s)}};
 }
 export function adapter(blob,env,fetcher=fetch){
  const opts={access:'private',addRandomSuffix:false,contentType:'application/json',token:env.BLOB_READ_WRITE_TOKEN};
@@ -44,7 +45,7 @@ export function adapter(blob,env,fetcher=fetch){
  let found=await query();if((found?.data?.length||0)>1)throw Error('Ambiguous person record');
  let id=found?.data?.[0]?.id?.record_id;
  if(!id){try{const person=await attio('objects/people/records','POST',{data:{values:{email_addresses:[{email_address:p.email}]}}});id=person?.data?.id?.record_id;}catch(e){found=await query();if(found?.data?.length!==1)throw e;id=found.data[0].id.record_id;}}if(!validId(id))throw Error('No CRM record id');
- const note=['Pipeline Heroes ungated outreach audit','Audit ID: '+p.audit_id,'Contact: '+p.name,'Company: '+p.company,'Consent: requested preparation for readout; no marketing subscription.','Aggregate outcomes: '+JSON.stringify(p.summary)].join('\n');
+ const note=['Pipeline Heroes ungated outreach audit','Audit ID: '+p.audit_id,'Contact: '+p.name,'Company: '+p.company,'Consent: requested preparation for readout; no marketing subscription.','Aggregate outcomes: '+JSON.stringify(p.summary),'Readout evidence: '+JSON.stringify(selectReadout(p.summary))].join('\n');
  await attio('notes','POST',{data:{parent_object:'people',parent_record_id:id,title:'Outreach productivity audit – readout requested',format:'plaintext',content:note}});
  await put(key,{state:'complete',attio_record_id:id,created_at:new Date().toISOString()},true);return {received:true};
  }catch(e){await put(key,{state:'review',created_at:new Date().toISOString()},true).catch(()=>{});throw e}
