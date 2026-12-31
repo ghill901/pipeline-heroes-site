@@ -31,7 +31,7 @@ export function adapter(blob,env,fetcher=fetch){
  const put=(key,value,overwrite=false,ttlDays=90)=>blob.put(key,JSON.stringify(value),{...opts,allowOverwrite:overwrite,ttlDays,abortSignal:AbortSignal.timeout(10000)});
  async function read(key){let r=await blob.get(key,{access:'private',token:env.BLOB_READ_WRITE_TOKEN,useCache:false,abortSignal:AbortSignal.timeout(10000)});if(!r||r.statusCode!==200)return null;return new Response(r.stream).json()}
  async function claim(key,data,ttl=90){try{await put(key,data,false,ttl);return true}catch(e){if(await read(key))return false;throw e}}
- async function attio(path,method,body){const r=await fetcher('https://api.attio.com/v2/'+path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+env.ATTIO_API_TOKEN},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('CRM request rejected');return r.json();}
+ async function attio(path,method,body){const r=await fetcher('https://api.attio.com/v2/'+path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+env.ATTIO_API_TOKEN},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(12000)});if(!r.ok){console.warn('audit CRM rejected', {operation:path.endsWith('/query')?'person_query':path==='notes'?'note_create':'person_create',status:r.status});throw Object.assign(Error('CRM request rejected'),{auditCode:(path.endsWith('/query')?'person_query':path==='notes'?'note_create':'person_create')+'_'+r.status});}return r.json();}
  return {async rateLimit(ip,kind){const interval=kind==='share_summary'?60000:10000;const digest=createHmac('sha256',env.BLOB_READ_WRITE_TOKEN).update(ip).digest('hex').slice(0,32);const key='rate/'+kind+'/'+Math.floor(Date.now()/interval)+'/'+digest+'.json';return claim(key,{allowed:true},1);},
  async event(p){if(p.sample)return;await claim('events/'+p.audit_id+'/'+p.type+'.json',{...p,created_at:new Date().toISOString()});},
  async handoff(p){
@@ -54,16 +54,19 @@ export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
  if(req.method==='GET')return res.status(200).json({audit:'available',analyticsConfigured:Boolean(process.env.BLOB_READ_WRITE_TOKEN),crmConfigured:Boolean(process.env.ATTIO_API_TOKEN&&process.env.BLOB_READ_WRITE_TOKEN)});
  if(req.method!=='POST')return res.status(405).json({error:'Method not allowed'});
- if(!originAllowed(req.headers))return res.status(403).json({error:'Origin rejected'});
+ if(!originAllowed(req.headers)){console.warn('audit origin rejected',{preview:process.env.VERCEL_ENV==='preview',hasOrigin:!!req.headers.origin,fetchSite:req.headers['sec-fetch-site']==='same-origin'?'same-origin':'other'});return res.status(403).json({error:'Origin rejected'});}
  if(!process.env.BLOB_READ_WRITE_TOKEN)return res.status(503).json({error:'Integration unavailable'});
- let payload;try{let b=req.body;if(typeof b==='string'){if(b.length>12000)throw Error();b=JSON.parse(b)}else if(JSON.stringify(b??{}).length>12000)throw Error();payload=validate(b)}catch{return res.status(400).json({error:'Invalid request'})}
+ let payload;try{let b=req.body;if(typeof b==='string'){if(b.length>12000)throw Error();b=JSON.parse(b)}else if(JSON.stringify(b??{}).length>12000)throw Error();payload=validate(b)}catch{console.warn('audit payload rejected');return res.status(400).json({error:'Invalid request'})}
  if(payload.sample)return res.status(202).json({accepted:true,sample:true});
  if(payload.type==='share_summary'&&!process.env.ATTIO_API_TOKEN)return res.status(503).json({error:'Live CRM not yet configured'});
+ let stage='blob_init';
  try{
  const blob=await import('@vercel/blob');const a=adapter(blob,process.env);
  const ip=String(req.headers['x-vercel-forwarded-for']||req.headers['x-forwarded-for']||'unknown').split(',')[0].trim().slice(0,64);
+ stage='rate_limit';
  if(!await a.rateLimit(ip,payload.type))return res.status(429).json({error:'Please wait before retrying'});
+ stage=payload.type==='share_summary'?'handoff':'event';
  if(payload.type==='share_summary')return res.status(200).json(await a.handoff(payload));
  await a.event(payload);return res.status(202).json({accepted:true});
- }catch{return res.status(503).json({error:'Integration unavailable'})}
+ }catch(e){console.warn('audit integration failure',{stage,errorType:typeof e?.name==='string'&&/^[A-Za-z]+Error$/.test(e.name)?e.name:'Error'});return res.status(503).json({error:'Integration unavailable',...(process.env.VERCEL_ENV==='preview'?{diagnostic:{stage,errorType:typeof e?.name==='string'&&/^[A-Za-z]+Error$/.test(e.name)?e.name:'Error',code:/^(person_query|person_create|note_create)_[0-9]{3}$/.test(e?.auditCode??'')?e.auditCode:null}}:{})})}
 }
