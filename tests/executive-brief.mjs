@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';import {synthetic} from '../assets/audit/sample.mjs';import {parseCSV,autoColumns,inspect,suggest,analyse} from '../assets/audit/engine.mjs';import {renderReport} from '../assets/audit/report.mjs';
+const sources=Object.entries(synthetic()).map(([channel,csv])=>{const parsed=parseCSV(csv),columns=autoColumns(parsed.headers);return {channel,parsed,columns,mapping:Object.fromEntries(inspect(parsed,columns).map(s=>[s,suggest(channel,s)])),exclude:[]}});
+const i={company:'Example',decision:'Improve outbound productivity',reps:15,annualCost:85000,outboundHours:15,weeks:26,workingHours:40,costConfirmed:true,currency:'GBP'};
+const booking='https://calendar.app.google/VQuTYetYP4QTBqSK7',r=analyse(sources.filter(s=>s.channel==='call'),i),html=renderReport(r,i,{sample:true,booking});
+const exec=html.split('<details class="brief-evidence">')[0];
+assert.ok(exec.includes('Plan like special forces'));assert.ok(exec.includes('2.20'));assert.ok(exec.includes('78.1%'));assert.ok(exec.includes('£79,688'));assert.ok(exec.includes(booking));assert.equal(exec.match(/<span class="(?:hit)?" aria-hidden="true"><\/span>/g).length,100);
+assert.ok(html.includes('<details class="brief-evidence"><summary>'));assert.ok(html.includes('No industry benchmark or forecast is asserted.'));
+const email=renderReport(analyse(sources.filter(s=>s.channel==='email'),i),i,{booking});assert.ok(email.includes('Emails sent'));assert.ok(!email.includes('NaN'));assert.ok(!email.split('<details class="brief-evidence">')[0].includes('People aren’t picking up'));
+const missing=structuredClone(sources[0]);missing.columns.contact='';const noId=renderReport(analyse([missing],{...i,costConfirmed:false}),i,{booking});assert.ok(noId.includes('Not measured'));assert.ok(!noId.includes('NaN'));assert.ok(!noId.includes('undefined'));
+console.log('PASS: executive graphic, sample figures, 100-dot reach, booking link, collapsed evidence, email-only and missing-ID states.');
