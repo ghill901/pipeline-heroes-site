@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {synthetic} from '../assets/audit/sample.mjs';
+import {parseCSV,autoColumns,inspect,suggest,analyse} from '../assets/audit/engine.mjs';
+import {renderReport} from '../assets/audit/report.mjs';
+const source=csv=>{const parsed=parseCSV(csv),columns=autoColumns(parsed.headers);return {channel:'call',parsed,columns,mapping:Object.fromEntries(inspect(parsed,columns).map(s=>[s,suggest('call',s)])),exclude:[]}};
+const i={company:'Example',decision:'Improve outbound productivity',reps:15,annualCost:85000,outboundHours:15,weeks:26,workingHours:40,costConfirmed:true,currency:'GBP'};
+const sample=analyse([source(synthetic().call)],i);
+assert.equal(sample.reach.prospects,5455);assert.equal(sample.reach.mean.toFixed(2),'2.20');assert.equal(sample.call.native.rate,.0305);
+const fixture=source('contact_id,date,outcome,counted_as_dial,led_to_connect\nA,2026-01-01,no answer,TRUE,FALSE\nA,2026-01-02,no answer,TRUE,FALSE\nA,2026-01-03,connected,TRUE,TRUE\nB,2026-01-01,no answer,TRUE,FALSE\nC,2026-06-30,no answer,TRUE,FALSE\nD,2026-01-01,no answer,TRUE,FALSE\nD,2026-01-01,no answer,TRUE,FALSE\nD,2026-01-01,connected,TRUE,TRUE\nE,2026-01-01,no answer,FALSE,FALSE');
+const r=analyse([fixture],i),p=r.reach;
+assert.equal(p.prospects,4);assert.equal(p.reached,2);assert.equal(p.mean,2);assert.equal(p.median,2);assert.equal(p.early,2);assert.equal(p.aged,1);assert.equal(p.agedDials,1);assert.equal(p.afterTwo,1);assert.equal(p.ambiguous,1);assert.equal(p.lateShare,.5);assert.equal(p.agedExposure,r.cost.allocation/8);
+const missing=structuredClone(fixture);missing.parsed.rows[0][0]='';assert.equal(analyse([missing],i).reach.available,false);
+assert.equal(analyse([fixture],{...i,costConfirmed:false}).reach.agedExposure,null);
+assert.ok(renderReport(r,i).includes('50.0% of reached prospects'));
+assert.ok(renderReport(r,i).includes('Before you commit more capital to outbound'));
+console.log('PASS: unique prospect denominator, 2.2 average sample, counted dials, same-day ambiguity, 14-day recency, missing IDs and confirmed cost.');

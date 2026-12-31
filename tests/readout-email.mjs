@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {validateReadout,selectReadout} from '../assets/audit/readout.mjs';
+import {validate} from '../api/audit.mjs';
+import fs from 'node:fs';import vm from 'node:vm';
+const summary={calls:1000,emails:0,callAnswered:30,emailReplies:0,classified:1,labour:100000,currency:'GBP'};
+const evidence=validateReadout({callAllocation:100000,caller:{dials:1000,weakDials:450,measured:10},persistence:{prospects:500,reached:30,early:400,aged:300,agedDials:400,dials:1000},bookings:null},summary);
+assert.equal(selectReadout({...summary,readout:evidence}).headline,'£45,000');
+assert.equal(selectReadout({...summary,currency:'USD',readout:evidence}).headline,'$45,000');
+assert.throws(()=>validateReadout({...evidence,callAllocation:100001},summary));
+assert.throws(()=>validateReadout({...evidence,caller:{dials:1000,weakDials:1001,measured:1}},summary));
+assert.equal(selectReadout({...summary,readout:null}),null);
+const script=fs.readFileSync(new URL('../integrations/booking-readout.gs',import.meta.url),'utf8');
+const ctx=vm.createContext({});vm.runInContext(script,ctx);
+const note={title:'Outreach productivity audit – readout requested',created_at:new Date().toISOString(),content_plaintext:'Pipeline Heroes ungated outreach audit\nAudit ID: 11111111-1111-1111-1111-111111111111\nContact: Test\nConsent: requested preparation for readout; no marketing subscription.\nAggregate outcomes: '+JSON.stringify(summary)+'\nReadout evidence: '+JSON.stringify(selectReadout({...summary,readout:evidence}))};
+ctx.note=note;
+const result=vm.runInContext('phEvidence([note],Date.now()+1000)',ctx);assert.equal(result.headline,'£45,000');
+ctx.proof=result;assert.match(vm.runInContext('phMessage(proof).body',ctx),/not a proven loss/);assert.match(vm.runInContext('phMessage(null).body',ctx),/will not speculate/);assert.equal(vm.runInContext('phEvidence([{...note,content_plaintext:note.content_plaintext.replace("Consent: requested","Consent: not requested")}],Date.now()+1000)',ctx),null);
+console.log('PASS: GBP/USD, conservative largest exposure, invalid inputs, consent and fallback, briefing copy.');

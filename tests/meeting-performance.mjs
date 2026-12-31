@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {synthetic} from '../assets/audit/sample.mjs';
+import {parseCSV,autoColumns,inspect,suggest,analyse} from '../assets/audit/engine.mjs';
+import {renderReport} from '../assets/audit/report.mjs';
+const source=(channel,csv)=>{const parsed=parseCSV(csv),columns=autoColumns(parsed.headers);return {channel,parsed,columns,mapping:Object.fromEntries(inspect(parsed,columns).map(s=>[s,suggest(channel,s)])),exclude:[]}};
+const calls=source('call',synthetic().call);
+const i={company:'Example',decision:'Improve outbound productivity',reps:15,annualCost:85000,outboundHours:15,weeks:26,workingHours:40,costConfirmed:true,currency:'GBP'};
+const r=analyse([calls],i),p=r.bookingPerformance.call;
+assert.equal(p.observed,15);assert.equal(p.topCount,3);assert.equal(p.booked,32);assert.equal(p.topBooked,25);assert.equal(p.topShare,25/32);assert.equal(r.call.native.rate,.0305);
+assert.ok(p.costPerBooking>0);assert.ok(p.zeroExposure>=0);assert.ok(renderReport(r,i).includes('Who is actually generating meetings?'));assert.ok(renderReport(r,i).includes('78.1%'));
+const missing=structuredClone(calls);missing.columns.rep='';const noRep=analyse([missing],i).bookingPerformance.call;assert.equal(noRep.topShare,null);assert.equal(noRep.zeroExposure,null);
+const noBookings=structuredClone(calls);noBookings.mapping['meeting booked']='connected';const none=analyse([noBookings],i).bookingPerformance.call;assert.equal(none.booked,0);assert.equal(none.topShare,null);assert.equal(none.costPerBooking,null);
+const mixed=analyse([calls,source('email',synthetic().email),source('meeting',synthetic().meeting)],{...i,callShare:.5});
+assert.equal(mixed.bookingPerformance.call.booked,32);assert.equal(mixed.bookingPerformance.meeting.total,145);assert.equal(mixed.bookingPerformance.email.booked,0);assert.equal(mixed.bookingPerformance.call.costPerBooking,p.costPerBooking*.5);
+console.log('PASS: booking concentration, attribution, no-booking and missing-rep cases, cost per booking, optional meeting statuses, channel isolation.');
