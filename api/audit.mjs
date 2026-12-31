@@ -11,8 +11,8 @@ export function validate(body){
  const base={type:body.type,audit_id:body.auditId,version:body.version,sample:body.sample};
  if(EVENTS.has(body.type))return base;
  if(body.type!=='share_summary'||body.sample||body.consent!==true||!str(body.name,100)||!str(body.company,100)||!str(body.email,180)||!emailPattern.test(body.email))throw Error('Invalid or unconsented summary');
- const s=body.summary;if(!s||!['calls','emails','callAnswered','emailReplies'].every(k=>Number.isInteger(s[k])&&safeNum(s[k],100000))||s.callAnswered>s.calls||s.emailReplies>s.emails||s.calls+s.emails===0||!(s.classified===null||safeNum(s.classified,1))||!(s.labour===null||safeNum(s.labour,30000000)))throw Error('Invalid aggregate');
- return {...base,name:body.name.trim(),company:body.company.trim(),email:body.email.trim().toLowerCase(),consent:true,summary:{calls:s.calls,emails:s.emails,callAnswered:s.callAnswered,emailReplies:s.emailReplies,classified:s.classified,labour:s.labour}};
+ const s=body.summary;if(!s||!['calls','emails','callAnswered','emailReplies'].every(k=>Number.isInteger(s[k])&&safeNum(s[k],100000))||s.callAnswered>s.calls||s.emailReplies>s.emails||s.calls+s.emails===0||!(s.classified===null||safeNum(s.classified,1))||!(s.labour===null||safeNum(s.labour,30000000))||(s.currency!==undefined&&!['GBP','USD'].includes(s.currency)))throw Error('Invalid aggregate');
+ return {...base,name:body.name.trim(),company:body.company.trim(),email:body.email.trim().toLowerCase(),consent:true,summary:{calls:s.calls,emails:s.emails,callAnswered:s.callAnswered,emailReplies:s.emailReplies,classified:s.classified,labour:s.labour,currency:s.currency??'GBP'}};
 }
 export function adapter(blob,env,fetcher=fetch){
  const opts={access:'private',addRandomSuffix:false,contentType:'application/json',token:env.BLOB_READ_WRITE_TOKEN};

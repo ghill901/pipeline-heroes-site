@@ -98,3 +98,17 @@
 .audit-hero #start{border-radius:8px;min-height:48px}
 @media print{.rep-detail{border:0;padding:0}.rep-detail summary{display:none}.rep-scroll{overflow:visible}.rep-scroll table{min-width:0;font-size:8pt}.rep-scroll th,.rep-scroll td{padding:3pt 4pt}.rep-behaviour{break-inside:auto}.rep-summary{break-inside:avoid}.rep-detail{break-inside:avoid}.rep-risk{break-inside:avoid}}
 .continuation-risk .scenario-line{border-top:1px solid #dbc5ba;margin-top:.6rem;padding-top:.55rem;font-size:.82rem;}
+
+/* Financial exposure — executive decision-led, compact, printable */
+.financial-exposure{background:#f7efea;border:1px solid #dcc6bb;border-radius:9px;padding:1rem 1.2rem!important;margin:.8rem 0 1.1rem}
+.financial-exposure .section-heading{margin-bottom:.6rem}
+.exposure-lead{display:flex;align-items:center;gap:1rem;padding:.35rem 0 .7rem;border-bottom:1px solid #dcc6bb}
+.exposure-lead>strong{font-family:var(--serif);font-size:clamp(2.1rem,5vw,3.2rem);line-height:1;color:#9f3026;white-space:nowrap}
+.exposure-lead p{font-size:.87rem;margin:.25rem 0 0;line-height:1.4}
+.exposure-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.8rem;margin:.7rem 0}
+.exposure-grid>div{display:flex;flex-direction:column;gap:.2rem}
+.exposure-grid span,.exposure-grid small{font-size:.76rem;color:var(--quiet);line-height:1.35}
+.exposure-grid b{font-size:1.25rem;font-variant-numeric:tabular-nums}
+.financial-exposure .micro{margin:.4rem 0 0;line-height:1.35}
+@media(max-width:560px){.exposure-lead{align-items:flex-start;flex-direction:column;gap:.5rem}}
+@media print{.financial-exposure{padding:8pt!important;break-inside:avoid}.exposure-lead>strong{font-size:24pt}.exposure-grid{gap:6pt}.exposure-grid b{font-size:12pt}}

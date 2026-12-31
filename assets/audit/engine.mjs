@@ -67,7 +67,10 @@ export function analyse(sources,inputs){
  const answered=c.filter(r=>callAnswer.has(r.outcome)),wrong=c.filter(r=>r.outcome==='connected wrong person'),conv=c.filter(r=>r.outcome==='meaningful conversation'||r.outcome==='meeting booked');
  const replies=e.filter(r=>humanReply.has(r.outcome)),positives=e.filter(r=>r.outcome==='positive reply'||r.outcome==='meeting booked'),bounces=email.counts.bounce;
  const reached=unique(answered.map(r=>r.contact)),contactBases=call.contactCoverage===1&&email.contactCoverage===1;
- const cost=inputs.costConfirmed?inputs.reps*inputs.annualCost*(inputs.outboundHours/inputs.workingHours)*(inputs.weeks/inputs.workingWeeks):null;
+ const cost=inputs.costConfirmed&&[inputs.reps,inputs.annualCost,inputs.outboundHours,inputs.workingHours,inputs.weeks].every(x=>Number.isFinite(x)&&x>0)&&inputs.outboundHours<=inputs.workingHours?inputs.reps*inputs.annualCost*(inputs.outboundHours/inputs.workingHours)*(inputs.weeks/52):null;
+ const currency=inputs.currency==='USD'?'USD':'GBP';
+ const callShare=c.length&&!e.length?1:c.length&&e.length&&Number.isFinite(inputs.callShare)&&inputs.callShare>=0&&inputs.callShare<=1?inputs.callShare:null;
+ const callAllocation=cost!==null&&callShare!==null?cost*callShare:null;
  const findings=[];const caveats=[];
  const nativeStats=rows=>{const complete=rows.length&&rows.every(x=>x.nativeDial!==null&&(x.nativeDial===false||x.nativeConnect!==null));if(!complete)return null;const d=rows.filter(x=>x.nativeDial===true);const connected=d.filter(x=>x.nativeConnect===true);return {dials:d.length,connects:connected.length,rate:rate(connected.length,d.length),contacts:d.every(x=>x.contact)?unique(d.map(x=>x.contact)):null,reached:d.every(x=>x.contact)?unique(connected.map(x=>x.contact)):null}};
  const nativeCall=nativeStats(c);
@@ -76,6 +79,14 @@ export function analyse(sources,inputs){
  const callerStats=callerGroups.map(rows=>{const native=nativeCall?nativeStats(rows):null;const known=rows.filter(x=>x.outcome!=='unknown');return {calls:rows.length,measurement:native?native.dials:known.length,outcomes:native?native.connects:rows.filter(x=>callAnswer.has(x.outcome)).length};});
  const measured=callerStats.filter(x=>x.measurement>=30),weak=measured.filter(x=>x.outcomes/x.measurement<.02);
  const callerProfile=callerGroups.length?{ids:callerGroups.length,coverage:rate(callerRows.length,dialRows.length),measured:measured.length,weak:weak.length,weakDials:weak.reduce((n,x)=>n+x.calls,0),weakShare:rate(weak.reduce((n,x)=>n+x.calls,0),dialRows.length),zero:measured.filter(x=>x.outcomes===0).length,native:!!nativeCall,threshold:.02,min:30,total:dialRows.length}:null;
+ const accessRate=nativeCall?nativeCall.rate:rate(answered.length,call.known);
+ const target=.04;
+ const exposure=callAllocation===null?null:{
+  caller:callerProfile&&callerProfile.measured>0?callAllocation*callerProfile.weakShare:null,
+  equivalent:accessRate!==null&&(nativeCall?nativeCall.dials>=100:call.known>=100&&call.coverage>=.8)?callAllocation*Math.max(0,1-accessRate/target):null,
+  target,accessRate,
+  annualCaller:callerProfile&&callerProfile.measured>0?callAllocation*callerProfile.weakShare*52/inputs.weeks:null
+ };
  const repCoverage=rate(c.filter(x=>x.rep).length,c.length);
  const repGroups=group(c,'rep'),repBehaviour=repGroups.map((rows,i)=>{
   const classified=rows.filter(x=>x.outcome!=='unknown'),answered=rows.filter(x=>callAnswer.has(x.outcome));
@@ -106,11 +117,12 @@ export function analyse(sources,inputs){
  }else if(c.length&&e.length)caveats.push('Channel comparison withheld: shared contact IDs, complete keys and a separate dated meeting export are required.');
  if(call.coverage!==null&&call.coverage<1||email.coverage!==null&&email.coverage<1)caveats.push('Unknown outcomes are excluded from classified-rate denominators; coverage is shown separately.');
  if(!inputs.costConfirmed)caveats.push('Labour economics withheld: cost and time assumptions have not been confirmed.');
- if(cost!==null&&c.length&&e.length)caveats.push('Labour allocation is combined across channels; channel-specific costs are not inferred.');
+ if(cost!==null&&c.length&&e.length&&callShare===null)caveats.push('Calling share was not supplied for mixed-channel activity. Call-specific financial exposure is withheld.');
+ if(cost!==null)caveats.push('Labour is estimated from average seller count, loaded annual cost, audited-channel hours and calendar period. It is not verified payroll or actual time spent.');
  if(s.some(x=>x.missingContact))caveats.push('Missing contact keys limit unique reach and cross-channel comparisons.');
  if(s.some(x=>x.excluded))caveats.push('Excluded non-cold sequences: '+fmt(s.reduce((n,x)=>n+x.excluded,0))+' rows.');
  if(e.length)caveats.push('Reported send/no-reply labels do not prove delivery; opt-outs are not assumed to be human replies.');
  caveats.push('Booked outcome labels are not verified held meetings. No industry benchmark or forecast is asserted.');
  const completed=all.length,unknown=all.filter(x=>x.outcome==='unknown').length;
- return {version:VERSION,call:{...call,native:nativeCall,answered:answered.length,wrong:wrong.length,conversations:conv.length,booked:call.counts['meeting booked']},email:{...email,replies:replies.length,positives:positives.length,bounces,booked:email.counts['meeting booked']},meeting:meet,findings:findings.sort((a,b)=>a.priority-b.priority),comparison:comparison||[],repBehaviour,repCoverage,callerProfile,cost:{allocation:cost,perActivity:cost===null?null:rate(cost,c.length+e.length),confirmed:inputs.costConfirmed},quality:{total:completed,unknown,coverage:rate(completed-unknown,completed),excluded:s.reduce((n,x)=>n+x.excluded,0)},caveats};
+ return {version:VERSION,call:{...call,native:nativeCall,answered:answered.length,wrong:wrong.length,conversations:conv.length,booked:call.counts['meeting booked']},email:{...email,replies:replies.length,positives:positives.length,bounces,booked:email.counts['meeting booked']},meeting:meet,findings:findings.sort((a,b)=>a.priority-b.priority),comparison:comparison||[],repBehaviour,repCoverage,callerProfile,cost:{allocation:cost,currency,callAllocation,callShare,exposure,perActivity:cost===null?null:rate(cost,c.length+e.length),confirmed:inputs.costConfirmed},quality:{total:completed,unknown,coverage:rate(completed-unknown,completed),excluded:s.reduce((n,x)=>n+x.excluded,0)},caveats};
 }
