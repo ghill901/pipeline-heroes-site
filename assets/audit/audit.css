@@ -112,3 +112,17 @@
 .financial-exposure .micro{margin:.4rem 0 0;line-height:1.35}
 @media(max-width:560px){.exposure-lead{align-items:flex-start;flex-direction:column;gap:.5rem}}
 @media print{.financial-exposure{padding:8pt!important;break-inside:avoid}.exposure-lead>strong{font-size:24pt}.exposure-grid{gap:6pt}.exposure-grid b{font-size:12pt}}
+
+.meeting-performance .meeting-channel{padding:.65rem 0;border-top:1px solid var(--line)}
+.meeting-performance .meeting-channel h4{margin:0 0 .5rem}
+.meeting-performance .rep-summary small{display:block;font-size:.74rem;color:var(--quiet);margin-top:.2rem}
+.concentration{border:1px solid #d9c4ba;background:#f7efea;padding:.8rem 1rem;border-radius:9px;margin:.65rem 0}
+.concentration-head{display:flex;align-items:center;gap:1rem}
+.concentration-head>strong{font-family:var(--serif);font-size:2.35rem;color:#9f3026;line-height:1}
+.concentration-head p{font-size:.82rem;margin:.2rem 0}
+.concentration-bar{height:13px;background:#b0b7ba;border-radius:3px;overflow:hidden;margin:.7rem 0 .35rem}
+.concentration-bar>span{display:block;background:#9f3026;height:100%}
+.concentration-labels{display:flex;justify-content:space-between;gap:.5rem;font-size:.76rem}
+.meeting-status{padding:.5rem 0}
+@media(max-width:560px){.concentration-head{align-items:flex-start;flex-direction:column;gap:.35rem}}
+@media print{.concentration{break-inside:avoid;padding:6pt}.concentration-head>strong{font-size:22pt}.concentration-bar{print-color-adjust:exact;-webkit-print-color-adjust:exact}}

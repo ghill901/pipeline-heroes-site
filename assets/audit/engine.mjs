@@ -87,6 +87,28 @@ export function analyse(sources,inputs){
   target,accessRate,
   annualCaller:callerProfile&&callerProfile.measured>0?callAllocation*callerProfile.weakShare*52/inputs.weeks:null
  };
+ // Booking outcomes remain channel-specific: call/email labels are not verified meetings.
+ function bookingProfile(rows,channel,allocation){
+  if(!rows.length)return null;
+  const known=rows.filter(x=>x.outcome!=='unknown'),bookings=rows.filter(x=>x.outcome==='meeting booked');
+  const counted=channel==='call'&&nativeCall?rows.filter(x=>x.nativeDial===true):rows;
+  const countedSet=new Set(counted);
+  const countedBookings=bookings.filter(x=>countedSet.has(x));
+  const keyed=rows.filter(x=>x.rep),byRep=group(rows,'rep'),keyedBookings=bookings.filter(x=>x.rep);
+  const counts=byRep.map((rs,j)=>{const b=rs.filter(x=>x.outcome==='meeting booked');return {label:'Rep '+String(j+1).padStart(2,'0'),attempts:rs.filter(x=>countedSet.has(x)).length,booked:b.length,classified:rs.filter(x=>x.outcome!=='unknown').length,events:rs.length};}).sort((a,b)=>b.booked-a.booked||b.attempts-a.attempts);
+  const observed=counts.length,topCount=Math.ceil(observed*.2),top=counts.slice(0,topCount),rest=counts.filter(x=>x.booked===0);
+  // No assertion of zero output where booking attribution, roster or classification is incomplete.
+  const complete=keyed.length===rows.length&&keyedBookings.length===bookings.length;
+  const usable=complete&&observed>=2&&bookings.length>0;
+  const zeroAttempts=rest.reduce((n,x)=>n+x.attempts,0),zeroShare=rate(zeroAttempts,counted.length);
+  const topBooked=top.reduce((n,x)=>n+x.booked,0),topAttempts=top.reduce((n,x)=>n+x.attempts,0);
+  return {channel,booked:bookings.length,countedBooked:countedBookings.length,attempts:counted.length,uniqueBooked:bookings.every(x=>x.contact)?unique(bookings.map(x=>x.contact)):null,classifiedShare:rate(known.length,rows.length),repCoverage:rate(keyed.length,rows.length),observed,topCount,topBooked:usable?topBooked:null,topShare:usable?rate(topBooked,bookings.length):null,topAttemptShare:usable?rate(topAttempts,counted.length):null,zeroReps:complete?rest.length:null,zeroAttempts:complete?zeroAttempts:null,zeroShare:complete?zeroShare:null,zeroExposure:complete&&allocation!==null&&known.length/rows.length>=.8&&bookings.length>0?allocation*zeroShare:null,costPerBooking:allocation!==null&&bookings.length>0?allocation/bookings.length:null,per1000:counted.length?1000*countedBookings.length/counted.length:null,accessConversion:channel==='call'&&nativeCall&&nativeCall.connects>0&&countedBookings.every(x=>x.nativeConnect===true)?rate(countedBookings.length,nativeCall.connects):null,counts:complete?counts:[],usable,smallSample:bookings.length<30,allocation};
+ }
+ const callBooking=bookingProfile(c,'call',callAllocation);
+ const emailAllocation=cost===null?null:!c.length?cost:callShare===null?null:cost*(1-callShare);
+ const emailBooking=bookingProfile(e,'email',emailAllocation);
+ // Optional meeting export provides status evidence, not an inferred attendance rate from call dispositions.
+ const meetingOutcomes=m.length?{total:m.length,booked:meet.counts.booked,held:meet.counts.held,noShow:meet.counts['no show'],cancelled:meet.counts.cancelled,unknown:meet.counts.unknown}:null;
  const repCoverage=rate(c.filter(x=>x.rep).length,c.length);
  const repGroups=group(c,'rep'),repBehaviour=repGroups.map((rows,i)=>{
   const classified=rows.filter(x=>x.outcome!=='unknown'),answered=rows.filter(x=>callAnswer.has(x.outcome));
@@ -124,5 +146,5 @@ export function analyse(sources,inputs){
  if(e.length)caveats.push('Reported send/no-reply labels do not prove delivery; opt-outs are not assumed to be human replies.');
  caveats.push('Booked outcome labels are not verified held meetings. No industry benchmark or forecast is asserted.');
  const completed=all.length,unknown=all.filter(x=>x.outcome==='unknown').length;
- return {version:VERSION,call:{...call,native:nativeCall,answered:answered.length,wrong:wrong.length,conversations:conv.length,booked:call.counts['meeting booked']},email:{...email,replies:replies.length,positives:positives.length,bounces,booked:email.counts['meeting booked']},meeting:meet,findings:findings.sort((a,b)=>a.priority-b.priority),comparison:comparison||[],repBehaviour,repCoverage,callerProfile,cost:{allocation:cost,currency,callAllocation,callShare,exposure,perActivity:cost===null?null:rate(cost,c.length+e.length),confirmed:inputs.costConfirmed},quality:{total:completed,unknown,coverage:rate(completed-unknown,completed),excluded:s.reduce((n,x)=>n+x.excluded,0)},caveats};
+ return {version:VERSION,call:{...call,native:nativeCall,answered:answered.length,wrong:wrong.length,conversations:conv.length,booked:call.counts['meeting booked']},email:{...email,replies:replies.length,positives:positives.length,bounces,booked:email.counts['meeting booked']},meeting:meet,findings:findings.sort((a,b)=>a.priority-b.priority),comparison:comparison||[],repBehaviour,repCoverage,callerProfile,bookingPerformance:{call:callBooking,email:emailBooking,meeting:meetingOutcomes},cost:{allocation:cost,currency,callAllocation,callShare,exposure,perActivity:cost===null?null:rate(cost,c.length+e.length),confirmed:inputs.costConfirmed},quality:{total:completed,unknown,coverage:rate(completed-unknown,completed),excluded:s.reduce((n,x)=>n+x.excluded,0)},caveats};
 }
