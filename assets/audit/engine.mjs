@@ -109,6 +109,30 @@ export function analyse(sources,inputs){
  const emailBooking=bookingProfile(e,'email',emailAllocation);
  // Optional meeting export provides status evidence, not an inferred attendance rate from call dispositions.
  const meetingOutcomes=m.length?{total:m.length,booked:meet.counts.booked,held:meet.counts.held,noShow:meet.counts['no show'],cancelled:meet.counts.cancelled,unknown:meet.counts.unknown}:null;
+ // Reach is distinct from per-attempt connection efficiency. Work at distinct prospect level.
+ function reachProfile(){
+  if(!dialRows.length)return null;
+  const contactCoverage=rate(dialRows.filter(x=>x.contact).length,dialRows.length);
+  if(contactCoverage!==1)return {contactCoverage,available:false};
+  const prospects=group(dialRows,'contact'),isReached=x=>nativeCall?x.nativeConnect===true:callAnswer.has(x.outcome);
+  const reached=prospects.filter(rs=>rs.some(isReached)),unreached=prospects.filter(rs=>!rs.some(isReached));
+  const early=unreached.filter(rs=>rs.length<=2),datesComplete=dialRows.every(x=>Number.isFinite(x.time));
+  const lastDay=datesComplete?dialRows.reduce((max,x)=>Math.max(max,x.time),-Infinity):null;
+  const aged=datesComplete?early.filter(rs=>rs.every(x=>x.time<=lastDay-14*86400000)):null;
+  const sum=groups=>groups.reduce((n,rs)=>n+rs.length,0);
+  const length=prospects.map(rs=>rs.length).sort((a,b)=>a-b),half=Math.floor(length.length/2);
+  const median=length.length%2?length[half]:(length[half-1]+length[half])/2;
+  // CSV date parsing is day-level: count only late first connects provable even if same-day order is unknown.
+  let afterTwo=0,ambiguous=0;
+  if(datesComplete)for(const rs of reached){
+   const day=rs.filter(isReached).reduce((lo,x)=>Math.min(lo,x.time),Infinity);
+   const lower=rs.filter(x=>x.time<day).length+1,upper=rs.filter(x=>x.time<=day).length;
+   if(lower>=3)afterTwo++;else if(upper>2)ambiguous++;
+  }
+  const agedDials=aged===null?null:sum(aged),earlyDials=sum(early);
+  return {available:true,native:!!nativeCall,contactCoverage,classifiedShare:rate(dialRows.filter(x=>x.outcome!=='unknown').length,dialRows.length),prospects:prospects.length,reached:reached.length,unreached:unreached.length,reachRate:rate(reached.length,prospects.length),mean:rate(dialRows.length,prospects.length),median,unreachedMean:rate(sum(unreached),unreached.length),early:early.length,earlyDials,earlyShare:rate(early.length,unreached.length),aged:aged?.length??null,agedDials,agedShare:aged===null?null:rate(aged.length,prospects.length),afterTwo:datesComplete?afterTwo:null,lateShare:datesComplete?rate(afterTwo,reached.length):null,ambiguous:datesComplete?ambiguous:null,earlyExposure:callAllocation===null||!nativeCall&&dialRows.filter(x=>x.outcome!=='unknown').length/dialRows.length<.8?null:callAllocation*earlyDials/dialRows.length,agedExposure:callAllocation===null||agedDials===null||!nativeCall&&dialRows.filter(x=>x.outcome!=='unknown').length/dialRows.length<.8?null:callAllocation*agedDials/dialRows.length};
+ }
+ const reach=reachProfile();
  const repCoverage=rate(c.filter(x=>x.rep).length,c.length);
  const repGroups=group(c,'rep'),repBehaviour=repGroups.map((rows,i)=>{
   const classified=rows.filter(x=>x.outcome!=='unknown'),answered=rows.filter(x=>callAnswer.has(x.outcome));
@@ -146,5 +170,5 @@ export function analyse(sources,inputs){
  if(e.length)caveats.push('Reported send/no-reply labels do not prove delivery; opt-outs are not assumed to be human replies.');
  caveats.push('Booked outcome labels are not verified held meetings. No industry benchmark or forecast is asserted.');
  const completed=all.length,unknown=all.filter(x=>x.outcome==='unknown').length;
- return {version:VERSION,call:{...call,native:nativeCall,answered:answered.length,wrong:wrong.length,conversations:conv.length,booked:call.counts['meeting booked']},email:{...email,replies:replies.length,positives:positives.length,bounces,booked:email.counts['meeting booked']},meeting:meet,findings:findings.sort((a,b)=>a.priority-b.priority),comparison:comparison||[],repBehaviour,repCoverage,callerProfile,bookingPerformance:{call:callBooking,email:emailBooking,meeting:meetingOutcomes},cost:{allocation:cost,currency,callAllocation,callShare,exposure,perActivity:cost===null?null:rate(cost,c.length+e.length),confirmed:inputs.costConfirmed},quality:{total:completed,unknown,coverage:rate(completed-unknown,completed),excluded:s.reduce((n,x)=>n+x.excluded,0)},caveats};
+ return {version:VERSION,call:{...call,native:nativeCall,answered:answered.length,wrong:wrong.length,conversations:conv.length,booked:call.counts['meeting booked']},email:{...email,replies:replies.length,positives:positives.length,bounces,booked:email.counts['meeting booked']},meeting:meet,findings:findings.sort((a,b)=>a.priority-b.priority),comparison:comparison||[],repBehaviour,repCoverage,callerProfile,reach,bookingPerformance:{call:callBooking,email:emailBooking,meeting:meetingOutcomes},cost:{allocation:cost,currency,callAllocation,callShare,exposure,perActivity:cost===null?null:rate(cost,c.length+e.length),confirmed:inputs.costConfirmed},quality:{total:completed,unknown,coverage:rate(completed-unknown,completed),excluded:s.reduce((n,x)=>n+x.excluded,0)},caveats};
 }

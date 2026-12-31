@@ -126,3 +126,13 @@
 .meeting-status{padding:.5rem 0}
 @media(max-width:560px){.concentration-head{align-items:flex-start;flex-direction:column;gap:.35rem}}
 @media print{.concentration{break-inside:avoid;padding:6pt}.concentration-head>strong{font-size:22pt}.concentration-bar{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+.reach-metrics small{display:block;font-size:.75rem;color:var(--quiet);margin-top:.2rem}
+.reach-bar-wrap{margin:.55rem 0 .7rem}
+.reach-proof{background:#eef0ea;border-left:3px solid #527264;padding:.65rem .8rem;margin:.65rem 0;font-size:.9rem;line-height:1.45}
+.capital-decision{border-top:2px solid var(--ink);padding-top:1rem!important}
+.capital-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:.6rem 0}
+.capital-grid>div{display:flex;flex-direction:column;gap:.2rem;border-left:2px solid #9f3026;padding-left:.6rem}
+.capital-grid span{font-size:.83rem;line-height:1.4;color:var(--quiet)}
+@media(max-width:560px){.capital-grid{grid-template-columns:1fr}}
+@media print{.reach-proof,.capital-grid{break-inside:avoid}.reach-proof{padding:5pt}}
